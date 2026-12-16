@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-# Run from side_projects/laserlock with its own environment (`uv run pytest`). HeLab's own pytest
-# collects this file too and skips it, since laserlock isn't installed in HeLab's environment.
+# Run from the repository's root with its own environment (`uv pip install -e .[test]`, then pytest);
+# without laserlock installed, this file skips.
 pytest.importorskip("laserlock")
 
 from laserlock import config

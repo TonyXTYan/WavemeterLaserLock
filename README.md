@@ -1,7 +1,14 @@
-# Laserlock
+# WavemeterLaserLock
 
-Locks a laser's frequency: reads a HighFinesse wavemeter (WS8) channel and steers the laser through a Rigol
-DG1022's DC offset, with a PID loop (PI by default). Windows only (the wavemeter's `wlmData.dll`).
+[![ci](https://github.com/TonyXTYan/WavemeterLaserLock/actions/workflows/ci.yml/badge.svg)](https://github.com/TonyXTYan/WavemeterLaserLock/actions/workflows/ci.yml)
+
+`laserlock` locks a laser's frequency: reads a HighFinesse wavemeter (WS8) channel and steers the laser through a Rigol
+DG1022's DC offset, with a PID loop (PI by default). The DC offset drives the laser's tuning input (a piezo or
+current modulation input), so any laser that tunes with a voltage works. It runs the real hardware on Windows
+only (the wavemeter's `wlmData.dll`); the simulator (`--sim`) and the tests run anywhere.
+
+It was written for a 1083 nm laser in a helium BEC lab, so the defaults (the setpoint, the measured limits and
+quirks below) are that setup's; set your own in `config.json`.
 
 | Part | What it does |
 |---|---|
@@ -164,7 +171,8 @@ The sweep plot shows the up and down sweeps and shades the stable stretches (the
 Needs [uv](https://docs.astral.sh/uv/), NI-VISA (or Keysight VISA) and the HighFinesse software installed.
 
 ```bat
-cd side_projects\laserlock
+git clone https://github.com/TonyXTYan/WavemeterLaserLock.git
+cd WavemeterLaserLock
 uv venv --python 3.13 .venv
 uv pip install -p .venv -e .[test]
 ```
@@ -172,8 +180,8 @@ uv pip install -p .venv -e .[test]
 ## Run
 
 ```bat
-.venv\Scripts\python -m laserlock          :: the lab's wavemeter channel 1 → DG1022 CH1
-.venv\Scripts\python -m laserlock --sim    :: try it without the lab
+.venv\Scripts\python -m laserlock          :: wavemeter channel 1 → DG1022 CH1
+.venv\Scripts\python -m laserlock --sim    :: try it without the hardware
 ```
 
 Options: `--wm-channel N`, `--out-channel 1|2`, `--resource <VISA resource>` (default: the DG1022 found on
@@ -189,3 +197,9 @@ log is `logs/laserlock.log`.
 ```
 
 They use the simulator and a fake VISA session, never the instruments.
+
+On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`; only `--sim` works there.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
