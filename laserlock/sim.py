@@ -50,13 +50,17 @@ class SimWavemeter:
         self.laser, self.period = laser, period
         self._timing = WavemeterTiming(max(1, round(period * 1e3)), True, 10, False)
         self._next = laser.clock() + period
-        self._pending = laser.thz()
+        # The first exposure is measured when it is first reported, not now: a SimDG1022 made after this sets
+        # the laser's voltage, and a reading from before that would be a jump (1 GHz at 3.5 V) the hop
+        # detector counts as a mode hop whenever the engine happens to see that first reading.
+        self._pending: float | None = None
         self._reading = Reading(laser.clock(), None, "no value", 0)
 
     def read(self) -> Reading:
         now = self.laser.clock()
         while now >= self._next:  # one exposure ended: report the previous one, start the next
-            self._reading = Reading(self._next, self._pending, "ok", self._reading.seq + 1)
+            thz = self._pending if self._pending is not None else self.laser.thz()
+            self._reading = Reading(self._next, thz, "ok", self._reading.seq + 1)
             self._pending = self.laser.thz()
             self._next += self.period
         return self._reading
