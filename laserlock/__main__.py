@@ -21,10 +21,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-channel", type=int, choices=(1, 2), help="the DG1022 channel (default 1)")
     args = ap.parse_args(argv)
     logs = config.HOME / "logs"
-    logs.mkdir(exist_ok=True)
+    logs.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         handlers=[logging.StreamHandler(), logging.FileHandler(logs / "laserlock.log", encoding="utf-8")])
     log = logging.getLogger("laserlock")
+    log.info("settings and logs in %s", config.HOME)
     cfg = config.load()
     if args.resource:
         cfg["dg1022"]["resource"] = args.resource

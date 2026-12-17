@@ -8,7 +8,7 @@ current modulation input), so any laser that tunes with a voltage works. It runs
 only (the wavemeter's `wlmData.dll`); the simulator (`--sim`) and the tests run anywhere.
 
 It was written for a 1083 nm laser in a helium BEC lab, so the defaults (the setpoint, the measured limits and
-quirks below) are that setup's; set your own in `config.json`.
+quirks below) are that setup's; set your own in `config.json` (see "Run" for where it goes).
 
 | Part | What it does |
 |---|---|
@@ -185,10 +185,16 @@ uv pip install -p .venv -e .[test]
 ```
 
 Options: `--wm-channel N`, `--out-channel 1|2`, `--resource <VISA resource>` (default: the DG1022 found on
-USB). Defaults are in `laserlock/config.py`; a `config.json` beside this README overrides them, and the
-window saves its last setpoint, gains and limits to `config.local.json` (not in Git). Closing the window
+USB). Defaults are in `laserlock/config.py`; a `config.json` in laserlock's folder overrides them, and the
+window saves its last setpoint, gains and limits to `config.local.json` there (not in Git). Closing the window
 releases the lock and leaves the output where it is. **Log to CSV** writes `logs/laserlock-<time>.csv`; the
 log is `logs/laserlock.log`.
+
+laserlock's folder is the clone itself (beside this README) when you run it from a clone, as installed above.
+Installed as a package (`pip install .` or a wheel), it is your own WavemeterLaserLock folder:
+`%LOCALAPPDATA%\WavemeterLaserLock` on Windows, `~/Library/Application Support/WavemeterLaserLock` on macOS,
+`~/.local/share/WavemeterLaserLock` on Linux (or `$XDG_DATA_HOME/WavemeterLaserLock`). Set `LASERLOCK_HOME` to
+use another folder. The first log line says which folder it uses.
 
 ## Tests
 
