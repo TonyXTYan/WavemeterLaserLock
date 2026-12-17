@@ -460,6 +460,20 @@ def test_sweep_hops_lists_the_jumps_only() -> None:
     assert sweep_hops(pts) == pytest.approx([1.95, 3.95, 5.95])
 
 
+def test_sim_first_reading_follows_the_dg1022_made_after_it() -> None:
+    # The engine counted a spurious mode hop at start (macOS CI) when it saw the wavemeter's first reading,
+    # taken before SimDG1022 set the laser to 3.5 V (300 MHz/V: a 1.05 GHz jump).
+    laser = SimLaser(f0_thz=F0, noise_mhz=0.3, walk_mhz_per_rt_s=0.2, sine_mhz=0.0, seed=9)
+    wm = SimWavemeter(laser, period=0.02)
+    SimDG1022(laser)
+    time.sleep(0.021)
+    first = wm.read()
+    time.sleep(0.021)
+    second = wm.read()
+    assert first.thz is not None and second.thz is not None and second.seq > first.seq
+    assert abs(second.thz - first.thz) * 1e6 < 10
+
+
 def test_window_draws_hops(tmp_path: Any) -> None:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtWidgets import QApplication
