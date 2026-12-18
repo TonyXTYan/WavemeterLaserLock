@@ -196,6 +196,34 @@ Installed as a package (`pip install .` or a wheel), it is your own WavemeterLas
 `~/.local/share/WavemeterLaserLock` on Linux (or `$XDG_DATA_HOME/WavemeterLaserLock`). Set `LASERLOCK_HOME` to
 use another folder. The first log line says which folder it uses.
 
+## Recover settings from an older wheel
+
+Older wheel installs saved `config.local.json` beside the package, in the old Python environment's
+`site-packages` directory, where both apps could write to the same file. Editable installs kept
+their settings in the checkout instead. Before changing the old environment, stop the app
+and make a private copy of the old file. To locate it in the **old** environment, run:
+
+```sh
+python -c "import laserlock, pathlib; print(pathlib.Path(laserlock.__file__).resolve().parents[1] / 'config.local.json')"
+```
+
+Then, using the **new** environment, check what can be recovered, then stage a review copy without starting the app:
+
+```sh
+python -m laserlock.migrate_settings "path/to/backup.json"
+python -m laserlock.migrate_settings "path/to/backup.json" --write-review
+```
+
+The command reports the path of `config.local.migration-review.json` in the active settings folder.
+It only copies WavemeterLaserLock's recognized top-level settings and does not overwrite either the backup,
+the review file, or a current `config.local.json`. It cannot recover entries already erased by
+an older app. This is an extraction step, not validation of every value or migration of logs.
+
+Check the review file against the intended channels, setpoints, gains and voltage limits before
+manually copying missing settings into your current `config.local.json` (back it up first).
+If there is no current file, rename the reviewed copy to `config.local.json` once satisfied.
+Check the migrated settings with `python -m laserlock --sim` first; do not connect the lock hardware until you have verified them.
+
 ## Tests
 
 ```bat
