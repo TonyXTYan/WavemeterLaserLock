@@ -206,6 +206,11 @@ They use the simulator and a fake VISA session, never the instruments.
 
 On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`; only `--sim` works there.
 
+## Author
+
+Written by Tony Yan. More projects and contact details are at
+[tonyxtyan.github.io](https://tonyxtyan.github.io).
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
